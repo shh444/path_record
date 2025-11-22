@@ -1,0 +1,14 @@
+ Program
+   BeforeStart
+     camera≔rpc_factory("xmlrpc","http://192.168.56.1:8080")
+     var_1≔get_actual_tcp_pose()
+     var_2≔[var_1,var_1]
+   Robot Program
+     next_pose≔camera.test()
+     var_3≔next_pose[1]
+     'cp≔get_actual_tcp_pose()'
+     'next_pose[5]=d2r(next_pose[5])'
+     'target_pose≔pose_add(cp, next_pose)'
+     Popup
+     MoveL
+       var_3

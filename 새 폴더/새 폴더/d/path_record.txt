@@ -1,0 +1,16 @@
+ Program
+   BeforeStart
+     Script: PathRecord_function.script
+     camera≔rpc_factory("xmlrpc","http://192.168.0.165:8080")
+     var_1≔camera.get_datas()
+     move_result≔tracking_move(var_1)
+   Robot Program
+     Popup: Move robot to start position and then flip switch.
+     'freedrive_mode()'
+     Wait DI[0]=HI
+     start_pos≔get_actual_tcp_pose()
+     record_result≔tracking_record()
+     camera.save_datas(array)
+     Wait DI[1]=HI
+     move_result≔tracking_move(record_result)
+     Halt

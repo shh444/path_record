@@ -1,0 +1,43 @@
+def xmlrpc():
+  step_count_716b9f14_1711_417d_a59b_9df2f08411e2 = 0
+  thread Step_Counter_Thread_e11b2175_1cbc_4615_b8fe_d50046f0f3a9():
+    while (True):
+      step_count_716b9f14_1711_417d_a59b_9df2f08411e2 = step_count_716b9f14_1711_417d_a59b_9df2f08411e2 + 1
+      sync()
+    end
+  end
+  run Step_Counter_Thread_e11b2175_1cbc_4615_b8fe_d50046f0f3a9()
+  set_gravity([0.0, 0.0, 9.82])
+  set_tcp(p[0.0,0.0,0.0,0.0,0.0,0.0])
+  set_payload(0.0)
+  set_safety_mode_transition_hardness(1)
+  set_tool_communication(False, 115200, 0, 1, 1.5, 3.5)
+  set_tool_output_mode(0)
+  set_tool_digital_output_mode(0, 1)
+  set_tool_digital_output_mode(1, 1)
+  set_tool_voltage(0)
+  set_standard_analog_input_domain(0, 1)
+  set_standard_analog_input_domain(1, 1)
+  set_tool_analog_input_domain(0, 1)
+  set_tool_analog_input_domain(1, 1)
+  set_analog_outputdomain(0, 0)
+  set_analog_outputdomain(1, 0)
+  set_input_actions_to_default()
+  $ 1 "BeforeStart"
+  $ 2 "camera≔rpc_factory('xmlrpc','http://192.168.56.1:8080')"
+  global camera=rpc_factory("xmlrpc","http://192.168.56.1:8080")
+  $ 3 "var_1≔get_actual_tcp_pose()"
+  global var_1= get_actual_tcp_pose ()
+  $ 4 "var_2≔[var_1,var_1]"
+  global var_2=[var_1,var_1]
+  $ 5 "Robot Program"
+  $ 6 "next_pose≔camera.test()"
+  global next_pose=camera.test()
+  $ 7 "var_3≔next_pose[1]"
+  global var_3=next_pose[1]
+  $ 11 "Popup"
+  popup(str_cat("",var_3), "Message", False, False, blocking=True)
+  $ 12 "MoveL"
+  $ 13 "var_3" "breakAfter"
+  movel(var_3, a=0.15, v=0.05)
+end

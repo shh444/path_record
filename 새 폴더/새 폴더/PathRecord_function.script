@@ -1,0 +1,53 @@
+   q = p[0,0,0,0,0,0]  
+  global PoseEndNum = 0
+  global i = 0
+  global array = [q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q]
+    
+  def tracking_record():
+  #record 300 points every 0.05s
+  
+    #initialize an array of 300 poses
+    freedrive_mode()
+
+    set_digital_out(1, True)
+    thread Thread_Record():
+      while(True):
+        array[i] = get_actual_tcp_pose()
+        sleep(0.04)
+        i = i + 1
+      end
+    end
+
+    thread_play = run Thread_Record()
+    while (i < 300 and get_standard_digital_in(0)==True):
+        sync()
+    end
+    
+    kill thread_play
+    stopl(0.15)
+    PoseEndNum = i
+  
+    set_digital_out(1, False)
+    end_freedrive_mode()
+  
+    return array
+  end
+
+  def tracking_move(array):
+  #move robot according to the recorded array
+    j = 0
+    movej(array[j],1.4,.45)
+    if (PoseEndNum>0):
+      while j < PoseEndNum:
+        joint_pos = get_inverse_kin(array[j])
+        servoj(joint_pos, 1.4, .15, 0.05, 0.1, 300)
+        j = j + 1
+      end
+      stopl(0.5)
+    else:
+      popup("Recorded Path is too short")
+    end
+  
+    return 1
+  end
+  

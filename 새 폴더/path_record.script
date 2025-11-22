@@ -1,0 +1,108 @@
+def path_record():
+  set_gravity([0.0, 0.0, 9.82])
+  set_tool_communication(False, 115200, 0, 1, 1.5, 3.5)
+  set_tool_output_mode(0)
+  set_tool_digital_output_mode(0, 1)
+  set_tool_digital_output_mode(1, 1)
+  set_tool_voltage(0)
+  set_tcp(p[0.0,0.0,0.0,0.0,0.0,0.0])
+  set_payload(0.0)
+  set_safety_mode_transition_hardness(1)
+  set_standard_analog_input_domain(0, 1)
+  set_standard_analog_input_domain(1, 1)
+  set_tool_analog_input_domain(0, 1)
+  set_tool_analog_input_domain(1, 1)
+  set_analog_outputdomain(0, 0)
+  set_analog_outputdomain(1, 0)
+  set_input_actions_to_default()
+  step_count_a833b45e_faae_4906_8c06_509b4239de5c = 0
+  thread Step_Counter_Thread_fe3d9fbf_0bcc_473b_bddf_23c53136fb67():
+    while (True):
+      step_count_a833b45e_faae_4906_8c06_509b4239de5c = step_count_a833b45e_faae_4906_8c06_509b4239de5c + 1
+      sync()
+    end
+  end
+  run Step_Counter_Thread_fe3d9fbf_0bcc_473b_bddf_23c53136fb67()
+  $ 1 "BeforeStart"
+  $ 2 "Script: PathRecord_function.script"
+     q = p[0,0,0,0,0,0]
+    global PoseEndNum = 0
+    global i = 0
+    global array = [q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q]
+  
+    def tracking_record():
+    #record 300 points every 0.05s
+  
+      #initialize an array of 300 poses
+      freedrive_mode()
+  
+      set_digital_out(1, True)
+      thread Thread_Record():
+        while(True):
+          array[i] = get_actual_tcp_pose()
+          sleep(0.04)
+          i = i + 1
+        end
+      end
+  
+      thread_play = run Thread_Record()
+      while (i < 300 and get_standard_digital_in(0)==True):
+          sync()
+      end
+  
+      kill thread_play
+      stopl(0.15)
+      PoseEndNum = i
+  
+      set_digital_out(1, False)
+      end_freedrive_mode()
+  
+      return array
+    end
+  
+    def tracking_move(array):
+    #move robot according to the recorded array
+      j = 0
+      movej(array[j],1.4,.45)
+      if (PoseEndNum>0):
+        while j < PoseEndNum:
+          joint_pos = get_inverse_kin(array[j])
+          servoj(joint_pos, 1.4, .15, 0.05, 0.1, 300)
+          j = j + 1
+        end
+        stopl(0.5)
+      else:
+        popup("Recorded Path is too short")
+      end
+  
+      return 1
+    end
+  
+  $ 3 "camera≔rpc_factory('xmlrpc','http://192.168.0.165:8080')"
+  global camera=rpc_factory("xmlrpc","http://192.168.0.165:8080")
+  $ 4 "var_1≔camera.get_datas()"
+  global var_1=camera.get_datas()
+  $ 5 "Halt"
+  halt
+  $ 6 "Robot Program"
+  $ 7 "Popup: Move robot to start position and then flip switch."
+  popup("Move robot to start position and then flip switch.", "Message", False, False, blocking=True)
+  $ 8 "freedrive_mode()"
+  freedrive_mode()
+  $ 9 "Wait DI[0]=HI"
+  while (get_standard_digital_in(0) == False):
+    sync()
+  end
+  $ 10 "start_pos≔get_actual_tcp_pose()"
+  global start_pos=get_actual_tcp_pose()
+  $ 11 "record_result≔tracking_record()"
+  global record_result=tracking_record()
+  $ 12 "Wait DI[1]=HI"
+  while (get_standard_digital_in(1) == False):
+    sync()
+  end
+  $ 13 "move_result≔tracking_move(record_result)"
+  global move_result=tracking_move(record_result)
+  $ 14 "Halt"
+  halt
+end
